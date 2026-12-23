@@ -4,14 +4,6 @@ Sanad takes a supplier invoice written in Arabic, refuses to sign it when the to
 
 The Arabic is the mechanism, not the decoration. The verification badge is computed from the chain: the payload is normalised (NFC, bidi controls stripped), serialised canonically, hashed with SHA-256, and the hash is stored next to the text. Change one letter and the check fails.
 
-![Verified receipt](verified.png)
-
-*Honest invoice. The green badge is computed by re-reading the transaction from the chain.*
-
-![Tamper check](tamper.png)
-
-*The same transaction with one letter changed (ة → ه). The check fails and the receipt is refused.*
-
 ## A real transaction
 
 Transaction `9d2874e1eb122dfdaa94d38459344bb8f9fae7f5f62e9c748e0fbb5203888c4e` on Stellar testnet, ledger 6402992: 282 bytes of Arabic payload across five `manageData` entries, plus `sanadhash` (the SHA-256) and `sanadver`.
