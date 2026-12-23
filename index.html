@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>سند — وكيل دفع عربي مع إثبات على السلسلة</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#26303d;--ink:#e6edf3;--muted:#8b98a5;--ok:#2ea043;--bad:#da3633;--acc:#1f6feb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.7}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;gap:14px;align-items:center}
+.mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#1f6feb,#2ea043);display:grid;place-items:center;font-size:24px;font-weight:700}
+h1{font-size:22px;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.chain{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+main{max-width:920px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h2{font-size:17px;margin:0}
+h3{font-size:14px;margin:14px 0 6px;color:var(--muted)}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:#1d4d2b}
+.pill.bad{color:var(--bad);border-color:#5a1f1e}
+.inv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.lbl{display:block;font-size:12px;color:var(--muted)}
+table.lines{width:100%;border-collapse:collapse;font-size:14px}
+table.lines th,table.lines td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.lines th{color:var(--muted);font-weight:500;font-size:12px}
+.total{display:flex;justify-content:space-between;padding-top:12px;font-size:18px}
+.hint{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.row{display:flex;gap:8px;align-items:center;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font-family:inherit;font-size:14px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#1b2430;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--acc);border-color:var(--acc);font-weight:600}
+button.danger{color:#ffb3b1;border-color:#5a1f1e}
+button.ghost{background:transparent}
+.badge{font-size:12px;padding:5px 12px;border-radius:999px;background:#2a2113;color:#d29922;border:1px solid #4a3a12}
+.badge.ok{background:#0f2a17;color:var(--ok);border-color:#1d4d2b}
+.badge.bad{background:#2d1214;color:#ff7b72;border-color:#5a1f1e}
+.kv{display:grid;gap:10px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all;color:#a5d6ff}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;color:#c9d1d9}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
+
+.onchain-ar{background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 8px}
+pre{direction:ltr;text-align:left}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark">س</div>
+    <div>
+      <h1>سند</h1>
+      <p class="sub">وكيل دفع عربي: يدفع الفواتير، ويكتب نصّها العربي على السلسلة، ثم يتحقق منه</p>
+    </div>
+  </div>
+  <div class="chain" id="chain">الشبكة: Stellar Testnet</div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <h2>الفاتورة</h2>
+      <span class="pill" id="limitPill">حد الصرف اليومي: ٥٠ USDC</span>
+    </div>
+    <div class="inv-meta">
+      <div><span class="lbl">المورّد</span><strong id="vendor">—</strong></div>
+      <div><span class="lbl">رقم الفاتورة</span><strong id="invId" dir="ltr" style="unicode-bidi:isolate">—</strong></div>
+      <div><span class="lbl">التاريخ</span><strong id="issued">—</strong></div>
+    </div>
+    <table class="lines" id="lines"></table>
+    <div class="total"><span>الإجمالي</span><strong id="total">—</strong></div>
+    <p class="hint">الأرقام عربية-هندية، والنص يُطبَّع (NFC) قبل التجزئة، فلا يتغيّر المعنى بتغيّر شكل الحرف.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>صلاحيات الوكيل</h2><span class="pill ok" id="guard">داخل الحد</span></div>
+    <label class="row"><input type="checkbox" id="overLimit" /> ارفع الإجمالي إلى ٦٥ USDC لاختبار حدّ الصرف</label>
+    <p class="hint">فوق الحد لا يوقّع الوكيل شيئًا: يُرفض الطلب ويُطلب موافقة بشرية. هذا هو الفرق بين وكيل يدفع ووكيل يستهلك المحفظة.</p>
+    <div class="actions">
+      <button id="pay" class="primary">ادفع وسجّل النص على السلسلة</button>
+      <button id="check" disabled>تحقّق من السلسلة</button>
+      <button id="attack" disabled class="danger">اختبر التلاعب بحرف واحد</button>
+          </div>
+  </section>
+
+  <section class="card receipt" id="receiptCard" hidden>
+    <div class="card-head">
+      <h2>الإيصال</h2>
+      <span class="badge" id="badge">بانتظار التحقق</span>
+    </div>
+    <div class="kv">
+      <div><span class="lbl">التوقيع</span><code id="sig">—</code></div>
+      <div><span class="lbl">الدفتر</span><strong id="ledger">—</strong></div>
+      <div><span class="lbl">التجزئة</span><code id="hash">—</code></div>
+      <div><span class="lbl">الرابط</span><a id="explorer" target="_blank" rel="noreferrer">stellar.expert</a></div>
+    </div>
+    <div class="proof">
+      <h3>النص العربي كما هو على السلسلة</h3>
+      <p class="onchain-ar" id="onchainAr" dir="rtl"></p>
+      <pre id="onchain" dir="ltr"></pre>
+      <p class="hint" id="verdict">لم يُجرَ التحقق بعد.</p>
+    </div>
+  </section>
+</main>
+<footer><span>سند — نموذج أولي على شبكة اختبار. لا أموال حقيقية.</span></footer>
+<script>
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const ar = (s) => String(s).replace(/[0-9]/g, (d) => AR[Number(d)]);
+const $ = (id) => document.getElementById(id);
+const state = { invoice: null, signature: null };
+
+function renderInvoice(inv) {
+  state.invoice = inv;
+  $('vendor').textContent = inv.vendor;
+  $('invId').textContent = inv.id;
+  $('issued').textContent = inv.issued;
+  const rows = ['<tr><th>البند</th><th>الكمية</th><th>المبلغ</th></tr>']
+    .concat(inv.lines.map((l) => `<tr><td>${l.desc}</td><td>${l.qty}</td><td>${l.amountArabic}</td></tr>`));
+  $('lines').innerHTML = rows.join('');
+  $('total').textContent = inv.totalArabic + ' ' + inv.currency;
+  $('limitPill').textContent = 'حد الصرف اليومي: ' + ar(inv.limit) + ' USDC';
+}
+
+async function post(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return { status: res.status, data: await res.json() };
+}
+
+function badge(text, kind) {
+  const b = $('badge');
+  b.textContent = text;
+  b.className = 'badge' + (kind ? ' ' + kind : '');
+}
+
+function verdict(text, kind) {
+  const v = $('verdict');
+  v.textContent = text;
+  v.style.color = kind === 'ok' ? 'var(--ok)' : kind === 'bad' ? 'var(--bad)' : 'var(--muted)';
+}
+
+function withLimit(inv, over) {
+  const copy = JSON.parse(JSON.stringify(inv));
+  if (over) {
+    copy.lines = [{ desc: 'تصميم واجهة عربية', qty: '١', amount: '٥٠' }, { desc: 'دعم فني شهري', qty: '١', amount: '١٥' }];
+    copy.total = 65; copy.totalArabic = ar(65);
+  }
+  return copy;
+}
+
+async function load() {
+  const res = await fetch('/api/invoice');
+  const data = await res.json();
+  renderInvoice(data.invoice);
+  $('chain').textContent = 'الشبكة: Stellar Testnet · محفظة الوكيل: ' + data.wallet.slice(0, 6) + '…' + data.wallet.slice(-4);
+}
+
+$('overLimit').addEventListener('change', (e) => {
+  const inv = withLimit(state.invoice, e.target.checked);
+  renderInvoice(inv);
+  const g = $('guard');
+  g.textContent = e.target.checked ? 'خارج الحد' : 'داخل الحد';
+  g.className = 'pill ' + (e.target.checked ? 'bad' : 'ok');
+});
+
+$('pay').addEventListener('click', async () => {
+  $('pay').disabled = true;
+  badge('جارٍ التوقيع…');
+  const inv = withLimit(state.invoice, $('overLimit').checked);
+  const { status, data } = await post('/api/settle', { invoice: inv });
+  if (status === 402 || data.blocked) {
+    $('receiptCard').hidden = false;
+    badge('مرفوض', 'bad');
+    verdict(data.reason + ' (الإجمالي ' + ar(data.total) + ' مقابل حد ' + ar(data.limit) + ')', 'bad');
+    $('pay').disabled = false;
+    return;
+  }
+  state.signature = data.receipt.signature;
+  $('receiptCard').hidden = false;
+  $('sig').textContent = data.receipt.signature;
+  $('ledger').textContent = ar(data.receipt.ledger);
+  $('hash').textContent = data.receipt.hash;
+  $('explorer').href = data.receipt.explorer;
+  $('check').disabled = false;
+  $('attack').disabled = false;
+  badge('مكتوب على السلسلة');
+  verdict('التوقيع حقيقي على شبكة الاختبار. اضغط «تحقّق من السلسلة» ليقرأ التطبيق النص من الدفتر ويقارنه بالفاتورة المعروضة.');
+  $('pay').disabled = false;
+});
+
+$('check').addEventListener('click', async () => {
+  badge('جارٍ القراءة من الدفتر…');
+  const { data } = await post('/api/verify', { signature: state.signature, invoice: withLimit(state.invoice, $('overLimit').checked) });
+  $('onchain').textContent = data.result.onchain;
+  try { $('onchainAr').textContent = 'المورّد على السلسلة: ' + JSON.parse(data.result.onchain).vendor; } catch (e) { $('onchainAr').textContent = ''; }
+  badge(data.result.ok ? 'مطابق على السلسلة' : 'غير مطابق', data.result.ok ? 'ok' : 'bad');
+  verdict(
+    data.result.ok
+      ? 'النص العربي المقروء من الدفتر يطابق حرفيًا ما عُرض في الفاتورة، وتجزئته SHA-256 تطابق ما خُزّن معاملةً. لو تغيّر حرف واحد لفشل هذا الاختبار.'
+      : 'النص المقروء لا يطابق الفاتورة.',
+    data.result.ok ? 'ok' : 'bad'
+  );
+});
+
+$('attack').addEventListener('click', async () => {
+  const { data } = await post('/api/tamper', { signature: state.signature, invoice: withLimit(state.invoice, $('overLimit').checked) });
+  badge('تم التلاعب — غير مطابق', 'bad');
+  $('onchain').textContent = data.result.onchain;
+  try { $('onchainAr').textContent = 'المورّد في الفاتورة المعدّلة: ' + data.altered.vendor; } catch (e) {}
+  verdict('غيّرنا حرفًا واحدًا فقط في اسم المورّد (أ ← ا). السلسلة لم تتغيّر، لكن التحقق فشل: ' + (data.result.ok ? 'خطأ في المنطق' : 'التجزئة مختلفة، والإيصال مرفوض'), 'bad');
+});
+
+
+
+load();
+
+const demo = new URLSearchParams(location.search).get('demo');
+if (demo) {
+  setTimeout(async () => {
+    document.getElementById('pay').click();
+    await new Promise((r) => setTimeout(r, 4000));
+    if (demo === 'tamper') document.getElementById('attack').click();
+    else document.getElementById('check').click();
+  }, 800);
+}
+
+</script>
+</body>
+</html>
